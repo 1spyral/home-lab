@@ -5,4 +5,5 @@ metadata:
   name: ksops-secret-generator
 files:
   - flux-system-secret.enc.yaml
+  - github-token-secret.enc.yaml
   - sops-age-secret.enc.yaml
