@@ -3,7 +3,7 @@ kind: CronJob
 metadata:
   name: heartbeat
 spec:
-  schedule: "* * * * *"
+  schedule: "*/10 * * * *"
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 0
   failedJobsHistoryLimit: 1
