@@ -10,4 +10,4 @@ resources:
 images:
   - name: ghcr.io/williamwu277/observer
     newTag: remote
-    digest: "sha256:5a2dea525912da9c908b4246303b849988ff635adf3987366e421511ed941ee1" # {"$imagepolicy": "flux-system:internship-observer:digest"}
+    digest: "sha256:9295c95aa1b5e4392c1b364c9970bbc5ae4abc757568fab4bea8c3f2e1146294" # {"$imagepolicy": "flux-system:internship-observer:digest"}
