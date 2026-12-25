@@ -12,16 +12,16 @@ ingressClass:
 
 ports:
   web:
-    port: 80
+    port: 8000
     hostPort: 80
   websecure:
-    port: 443
+    port: 8443
     hostPort: 443
     http:
       tls:
         enabled: true
 
-hostNetwork: true
+hostNetwork: false
 
 updateStrategy:
   # Single-node Traefik uses host ports 80/443, so surge-based rollouts deadlock.
@@ -52,8 +52,6 @@ additionalArguments:
   - --providers.kubernetesingress.allowEmptyServices=true
   - --providers.kubernetesingress.ingressendpoint.publishedservice=networking/traefik
   - --log.level=INFO
-  - --entrypoints.web.address=:80
-  - --entrypoints.websecure.address=:443
   - --entrypoints.web.http.redirections.entrypoint.to=websecure
   - --entrypoints.web.http.redirections.entrypoint.scheme=https
   - --entrypoints.web.http.redirections.entrypoint.permanent=true
