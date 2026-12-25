@@ -1,0 +1,8 @@
+---
+- name: Ensure common packages are installed
+  ansible.builtin.apt:
+    name:
+      - curl
+      - ca-certificates
+    state: present
+

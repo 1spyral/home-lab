@@ -1,0 +1,7 @@
+---
+- name: Configure common node requirements
+  hosts: all
+  become: true
+  roles:
+    - common
+
