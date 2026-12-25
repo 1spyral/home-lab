@@ -3,7 +3,8 @@
 fullnameOverride: traefik
 
 service:
-  type: ClusterIP
+  spec:
+    type: ClusterIP
 
 ingressClass:
   enabled: true
@@ -16,11 +17,11 @@ ports:
   websecure:
     port: 443
     hostPort: 443
-    tls:
-      enabled: true
+    http:
+      tls:
+        enabled: true
 
-deployment:
-  hostNetwork: true
+hostNetwork: true
 
 updateStrategy:
   # Single-node Traefik uses host ports 80/443, so surge-based rollouts deadlock.
