@@ -5,3 +5,9 @@
   roles:
     - common
 
+- name: Configure storage hosts
+  hosts: storage
+  become: true
+  roles:
+    - storage
+

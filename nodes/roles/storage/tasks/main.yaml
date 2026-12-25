@@ -1,0 +1,36 @@
+---
+- name: Inspect Longhorn mount
+  ansible.builtin.command:
+    argv:
+      - findmnt
+      - --mountpoint
+      - "{{ longhorn_mount_path }}"
+      - --noheadings
+      - --output
+      - UUID
+  register: longhorn_mount
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Verify Longhorn is mounted on the expected filesystem
+  ansible.builtin.assert:
+    that:
+      - longhorn_mount.rc == 0
+      - longhorn_mount.stdout | trim == longhorn_filesystem_uuid
+    fail_msg: Longhorn storage is missing or incorrectly mounted.
+    success_msg: Longhorn storage is mounted correctly.
+
+- name: Ensure storage dependencies are installed
+  ansible.builtin.apt:
+    name:
+      - open-iscsi
+      - nfs-common
+      - lvm2
+    state: present
+
+- name: Ensure iSCSI daemon is enabled and running
+  ansible.builtin.systemd_service:
+    name: iscsid.service
+    enabled: true
+    state: started
