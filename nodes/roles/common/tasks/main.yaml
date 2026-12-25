@@ -6,3 +6,8 @@
       - ca-certificates
     state: present
 
+- name: Configure Ghostty terminal support
+  ansible.builtin.import_tasks: ghostty.yaml
+  when: common_enable_ghostty
+  tags:
+    - ghostty
