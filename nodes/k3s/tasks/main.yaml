@@ -6,6 +6,12 @@
   ansible.builtin.import_tasks: configure.yaml
   when: not ansible_check_mode or k3s_service.stat.exists
 
+- name: Configure K3s agent secrets
+  ansible.builtin.import_tasks: secrets.yaml
+  when:
+    - k3s_mode == 'agent'
+    - not ansible_check_mode or k3s_service.stat.exists
+
 - name: Apply pending configuration changes
   ansible.builtin.meta: flush_handlers
 

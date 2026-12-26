@@ -1,4 +1,5 @@
 server: https://10.0.0.14:6443
+token-file: /etc/rancher/k3s/agent-token
 
 node-label:
   - "homelab.local/availability=intermittent"
