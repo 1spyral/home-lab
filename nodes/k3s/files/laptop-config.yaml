@@ -1,0 +1,7 @@
+server: https://10.0.0.14:6443
+
+node-label:
+  - "homelab.local/availability=intermittent"
+
+node-taint:
+  - "homelab.local/intermittent=true:NoSchedule"

@@ -1,20 +1,34 @@
 ---
-- name: Wait for Kubernetes API readiness
-  ansible.builtin.command:
-    cmd: /usr/local/bin/k3s kubectl get --raw=/readyz
-  register: k3s_ready
-  changed_when: false
-  until:
-    - k3s_ready.rc == 0
-    - k3s_ready.stdout | trim == "ok"
-  retries: 30
-  delay: 5
+- name: Verify Kubernetes node
+  delegate_to: "{{ groups['k3s_servers'][0] }}"
+  block:
+    - name: Wait for Kubernetes API readiness
+      ansible.builtin.command:
+        cmd: /usr/local/bin/k3s kubectl get --raw=/readyz
+      register: k3s_ready
+      changed_when: false
+      until:
+        - k3s_ready.rc == 0
+        - k3s_ready.stdout | trim == "ok"
+      retries: 30
+      delay: 5
 
-- name: Wait for Kubernetes node readiness
-  ansible.builtin.command:
-    cmd: >-
-      /usr/local/bin/k3s kubectl wait
-      --for=condition=Ready
-      node/{{ k3s_node_name | default(inventory_hostname) }}
-      --timeout=120s
-  changed_when: false
+    - name: Wait for Kubernetes node registration
+      ansible.builtin.command:
+        cmd: >-
+          /usr/local/bin/k3s kubectl get
+          node/{{ hostvars[inventory_hostname].k3s_node_name | default(inventory_hostname) }}
+      register: k3s_node
+      changed_when: false
+      until: k3s_node.rc == 0
+      retries: 30
+      delay: 5
+
+    - name: Wait for Kubernetes node readiness
+      ansible.builtin.command:
+        cmd: >-
+          /usr/local/bin/k3s kubectl wait
+          --for=condition=Ready
+          node/{{ hostvars[inventory_hostname].k3s_node_name | default(inventory_hostname) }}
+          --timeout=120s
+      changed_when: false

@@ -20,8 +20,8 @@
   roles:
     - storage
 
-- name: Configure K3s servers
-  hosts: k3s_servers
+- name: Configure K3s nodes
+  hosts: k3s_servers:k3s_agents
   become: true
   tags: k3s
   roles:

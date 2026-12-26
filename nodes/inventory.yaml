@@ -20,8 +20,14 @@ all:
           proto: tcp
           from_ip: any
 
+      k3s_mode: server
+      k3s_config_file: server-config.yaml
+
     gloo-laptop:
       ansible_host: gloo-laptop
+
+      k3s_mode: agent
+      k3s_config_file: laptop-config.yaml
 
   children:
     k3s_servers:
