@@ -6,6 +6,9 @@ service:
   spec:
     type: ClusterIP
 
+nodeSelector:
+  homelab.local/ingress: "true"
+
 ingressClass:
   enabled: true
   isDefaultClass: true
