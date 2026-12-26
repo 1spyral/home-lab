@@ -1,4 +1,5 @@
 defaultSettings:
+  createDefaultDiskLabeledNodes: true
   defaultDataPath: /var/lib/longhorn
   defaultReplicaCount: 1
   replicaSoftAntiAffinity: true

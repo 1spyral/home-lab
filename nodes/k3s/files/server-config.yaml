@@ -9,3 +9,4 @@ node-label:
   - "homelab.local/availability=always-on"
   - "homelab.local/ingress=true"
   - "homelab.local/storage=true"
+  - "node.longhorn.io/create-default-disk=true"
