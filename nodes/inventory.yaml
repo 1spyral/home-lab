@@ -6,6 +6,8 @@ all:
     gloo-server:
       ansible_host: gloo
 
+      ansible_python_interpreter: /usr/bin/python3
+
       longhorn_mount_path: /var/lib/longhorn
       longhorn_filesystem_uuid: "05a2ff73-dcca-4a44-ad1d-b2a1a20a9194"
 
