@@ -5,6 +5,12 @@
   roles:
     - common
 
+- name: Configure firewall
+  hosts: all
+  become: true
+  roles:
+    - firewall
+
 - name: Configure storage hosts
   hosts: storage
   become: true

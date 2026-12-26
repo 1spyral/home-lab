@@ -1,0 +1,5 @@
+firewall_rules: []
+
+firewall_default_incoming: deny
+firewall_default_outgoing: allow
+firewall_default_routed: deny

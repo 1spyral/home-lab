@@ -9,6 +9,15 @@ all:
       longhorn_mount_path: /var/lib/longhorn
       longhorn_filesystem_uuid: "05a2ff73-dcca-4a44-ad1d-b2a1a20a9194"
 
+      firewall_rules:
+        - port: "2222"
+          proto: tcp
+          from_ip: any
+
+        - port: "6443"
+          proto: tcp
+          from_ip: any
+
     gloo-laptop:
       ansible_host: gloo-laptop
 

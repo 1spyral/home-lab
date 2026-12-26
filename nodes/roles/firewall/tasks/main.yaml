@@ -1,0 +1,31 @@
+- name: Ensure UFW is installed
+  ansible.builtin.apt:
+    name: ufw
+    state: present
+
+- name: Configure firewall rules
+  community.general.ufw:
+    rule: allow
+    port: "{{ item.port }}"
+    proto: "{{ item.proto }}"
+    from_ip: "{{ item.from_ip }}"
+  loop: "{{ firewall_rules }}"
+
+- name: Configure default incoming policy
+  community.general.ufw:
+    direction: incoming
+    policy: "{{ firewall_default_incoming }}"
+
+- name: Configure default outgoing policy
+  community.general.ufw:
+    direction: outgoing
+    policy: "{{ firewall_default_outgoing }}"
+
+- name: Configure default routed policy
+  community.general.ufw:
+    direction: routed
+    policy: "{{ firewall_default_routed }}"
+
+- name: Ensure UFW is enabled
+  community.general.ufw:
+    state: enabled
