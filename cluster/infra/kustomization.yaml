@@ -7,7 +7,6 @@ resources:
   - ../../infra/cert-manager/
   - ../../infra/cnpg/
   - ../../infra/coredns/
-  - ../../infra/helm-repos/
   - ../../infra/longhorn/
   - ../../infra/observability/
   - ../../infra/traefik/

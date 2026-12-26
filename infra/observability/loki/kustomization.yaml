@@ -4,6 +4,7 @@ kind: Kustomization
 
 resources:
   - helmrelease.yaml
+  - helmrepository.yaml
 
 configMapGenerator:
   - name: loki-values
