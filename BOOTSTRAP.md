@@ -1,149 +1,88 @@
-# Cluster Bootstrapping
+# Bootstrap the K3s cluster
 
-This document describes how to bring up a new cluster for this repo from scratch.
+## 1. Prepare the hosts
 
-## Overview
+- On the workstation, install Ansible, `kubectl`, `kustomize`, [KSOPS as a legacy Kustomize plugin](https://github.com/viaduct-ai/kustomize-sops/blob/master/README-legacy.md), `sops`, `age`, `bun`, and `flux`.
+- On each Ubuntu node, install Python 3 and enable SSH and sudo for the Ansible user.
+- Review [the inventory](nodes/inventory.yaml). Set the SSH user and host aliases, match the inventory names to the K3s node names, and make sure `firewall_rules` allows your SSH port before running Ansible. The server rules allow TCP 2222 for SSH and TCP 6443 for the API.
+- Review the [K3s UFW rules](https://docs.k3s.io/installation/requirements#ufw) for pod and service traffic.
+- Mount each Longhorn filesystem persistently before running Ansible. On the server, run `findmnt -n -o UUID --mountpoint /var/lib/longhorn` and match its output to `longhorn_filesystem_uuid` in the inventory.
 
-1. Install k3s with all built-in components disabled.
-2. Configure `kubectl` access to the cluster.
-3. Deploy CoreDNS from `infra/coredns` so name resolution works.
-4. Generate a SOPS/age key pair to encrypt cluster secrets.
-5. Populate encrypted secrets for:
-   - SOPS age key: `cluster/flux-system/sops-age-secret.enc.yaml`
-   - Cloudflare API token: `infra/cert-manager/cloudflare-api-token-secret.enc.yaml`
-   - Flux GitHub SSH key: `cluster/flux-system/flux-system-secret.enc.yaml`
-6. Bootstrap Flux by applying `cluster/flux-system`, which reconciles the rest of the cluster.
+## 2. Configure the K3s server
 
-## Prerequisites
-
-- A host (or VM) where you will run k3s (these instructions assume Ubuntu, e.g. 24.04.3).
-- CLI tools installed on your workstation:
-  - `kubectl`
-  - `sops`
-  - `age`
-  - `bun`
-  - `flux`
-
-## 1. Install k3s (with `--disable-all`)
-
-On the node that will run the control plane:
+From the repository root, install the collections and run the server plays:
 
 ```sh
-curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="server --disable-all" sh -
+cd nodes
+ansible-galaxy collection install -r requirements.yaml
+ansible-playbook playbook.yaml --limit k3s_servers
+cd ..
 ```
 
-Verify the node is Ready:
+Add `--ask-become-pass` if sudo requires a password. Ansible configures the firewall, validates the Longhorn mount, installs storage dependencies, starts `iscsid`, and brings up K3s.
+
+Copy `/etc/rancher/k3s/k3s.yaml` from the server with sudo to `~/.kube/home-lab.yaml` on your workstation. Keep the file private. With the default loopback address in the kubeconfig, run `./scripts/kube-tunnel.sh --target gloo` in a separate terminal using your server's SSH alias.
 
 ```sh
-sudo k3s kubectl get nodes
-```
-
-## 2. Configure `kubectl` access
-
-On your workstation, copy the kubeconfig from the k3s node:
-
-```sh
-# on the k3s node
-sudo cat /etc/rancher/k3s/k3s.yaml
-```
-
-Paste it into `~/.kube/config` (or merge with an existing config) and update the `server` address to point at your node. Then verify:
-
-```sh
+chmod 600 ~/.kube/home-lab.yaml
+export KUBECONFIG="$HOME/.kube/home-lab.yaml"
 kubectl get nodes
 ```
 
 ## 3. Deploy CoreDNS
 
-Apply the CoreDNS manifests from this repo so in-cluster DNS works:
-
 ```sh
 kubectl apply -k infra/coredns
+kubectl -n kube-system rollout status deployment/coredns --timeout=180s
 ```
 
-Wait until the CoreDNS pods are Ready in the `kube-system` namespace:
+## 4. Prepare SOPS secrets
+
+Restore the age identities for the existing secrets and point `SOPS_AGE_KEY_FILE` at the identity file. For a new cluster identity, generate it with `age-keygen`, update the recipients in [`.sops.yaml`](.sops.yaml), and run `sops updatekeys <file>` on each affected file using an existing identity. If you lack that identity, recreate the secrets with your own values and encrypt them with SOPS.
+
+Use `sops edit <file>` to update existing secrets.
+
+| File                                                      | Required values                                               |
+| --------------------------------------------------------- | ------------------------------------------------------------- |
+| `cluster/flux-system/sops-age-secret.enc.yaml`            | Cluster decryption identity in `age.agekey`                   |
+| `cluster/flux-system/flux-system-secret.enc.yaml`         | GitHub SSH deploy key, public key, and verified `known_hosts` |
+| `cluster/flux-system/github-token-secret.enc.yaml`        | GitHub App ID, installation ID, and private key               |
+| `cluster/flux-system/images/*/ghcr-pull-secret.enc.yaml`  | Registry credentials for the configured image repositories    |
+| `infra/cert-manager/cloudflare-api-token-secret.enc.yaml` | Cloudflare DNS API token                                      |
+
+If using a different repo or branch, update [`gotk-sync.yaml`](cluster/flux-system/gotk-sync.yaml). Push any GitOps manifest and encrypted secret changes to the branch Flux watches before bootstrapping.
+
+## 5. Bootstrap Flux
+
+From the repository root, install the bundled Flux components and wait for their CRDs before applying the sync resources and secrets:
 
 ```sh
-kubectl -n kube-system get pods -l k8s-app=kube-dns
-```
-
-## 4. Generate SOPS/age key
-
-Generate a new age key pair on your workstation:
-
-```sh
-age-keygen -o age-key.txt
-```
-
-Optionally move it to the default SOPS location:
-
-```sh
-mkdir -p ~/.config/sops/age
-mv age-key.txt ~/.config/sops/age/keys.txt
-```
-
-Record the public key printed by `age-keygen`; this is what SOPS will use to encrypt files.
-
-## 5. Populate encrypted secrets
-
-This repo stores Kubernetes secrets encrypted with SOPS. Before bootstrapping Flux you must update the following files with your own values:
-
-- `cluster/flux-system/sops-age-secret.enc.yaml` – contains the age private key that Flux/KSOPS will use in-cluster.
-- `infra/cert-manager/cloudflare-api-token-secret.enc.yaml` – contains the Cloudflare API token used by cert-manager.
-- `cluster/flux-system/flux-system-secret.enc.yaml` – contains the SSH deploy key Flux uses to access this GitHub repo.
-
-For each file:
-
-1. Decrypt it.
-2. Edit the secret data.
-3. Re-encrypt it.
-
-Using the helper scripts in `scripts/` (or the `bun` wrappers):
-
-```sh
-# decrypt
-./scripts/sops-decrypt.sh infra/cert-manager/cloudflare-api-token-secret.enc.yaml
-# or
-bun run decrypt infra/cert-manager/cloudflare-api-token-secret.enc.yaml
-
-# re-encrypt
-./scripts/sops-encrypt.sh infra/cert-manager/cloudflare-api-token-secret.enc.yaml
-# or
-bun run encrypt infra/cert-manager/cloudflare-api-token-secret.enc.yaml
-```
-
-## 6. Enable iSCSI on Ubuntu nodes (for Longhorn)
-
-Longhorn (deployed via `infra/longhorn`) requires iSCSI to be enabled on each storage node. On every Ubuntu node that will participate in Longhorn storage, run:
-
-```sh
-sudo apt update
-sudo apt install -y open-iscsi
-sudo systemctl enable --now iscsid
-sudo systemctl enable --now open-iscsi
-```
-
-You can verify the services are running with:
-
-```sh
-systemctl status iscsid
-systemctl status open-iscsi
-```
-
-## 7. Bootstrap Flux
-
-Once CoreDNS is running and all required secrets are populated and encrypted, apply the Flux system manifests using the KSOPS-enabled helper script:
-
-```sh
+kubectl apply -f cluster/flux-system/gotk-components.yaml
+kubectl wait --for=condition=Established crd -l app.kubernetes.io/part-of=flux --timeout=120s
 bun run apply cluster/flux-system
+flux check
+flux get sources git
+flux get kustomizations
 ```
 
-This uses `scripts/apply.sh` (via `bun`) to run `kustomize build --enable-alpha-plugins` so the KSOPS generator can decrypt SOPS secrets before applying them.
+Check that the Git source and Kustomizations report `Ready=True`.
 
-Watch Flux components come up:
+## 6. Join the optional K3s agent
 
-```sh
-kubectl -n flux-system get pods
-```
+1. Set `server:` in [`laptop-config.yaml`](nodes/k3s/files/laptop-config.yaml) to the API endpoint reachable from the agent. Add the agent's SSH allow rule in the inventory and review [K3s network requirements](https://docs.k3s.io/installation/requirements#networking) for traffic between nodes.
+2. Read the join token on the server with `sudo cat /var/lib/rancher/k3s/server/agent-token`. From the repository root, open the encrypted file using [the node SOPS config](nodes/.sops.yaml) and its matching age identity:
 
-After Flux is healthy, it will reconcile the `cluster/` and `infra/` kustomizations defined in `cluster/flux`, bringing up the rest of the cluster.
+   ```sh
+   cd nodes
+   mkdir -p secrets
+   sops edit secrets/k3s.sops.yaml
+   ```
+
+3. Save `k3s_agent_token: "<join token>"` in the editor, then from `nodes/` run:
+
+   ```sh
+   ansible-playbook playbook.yaml --limit k3s_agents
+   kubectl get nodes
+   ```
+
+   Check that the agent reports `Ready`.
