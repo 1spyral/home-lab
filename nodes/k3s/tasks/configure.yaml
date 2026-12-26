@@ -1,0 +1,34 @@
+---
+- name: Ensure K3s configuration directory exists
+  ansible.builtin.file:
+    path: /etc/rancher/k3s
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Deploy K3s server configuration
+  ansible.builtin.copy:
+    src: server-config.yaml
+    dest: /etc/rancher/k3s/config.yaml
+    owner: root
+    group: root
+    mode: "0600"
+    backup: true
+  notify: Restart K3s
+
+- name: Create systemd override directory
+  ansible.builtin.file:
+    path: /etc/systemd/system/k3s.service.d
+    state: directory
+    mode: "0755"
+
+- name: Deploy K3s systemd override
+  ansible.builtin.copy:
+    src: override.conf
+    dest: /etc/systemd/system/k3s.service.d/override.conf
+    owner: root
+    group: root
+    mode: "0644"
+    backup: true
+  notify: Restart K3s

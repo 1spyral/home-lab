@@ -1,0 +1,40 @@
+- name: Check whether K3s binary exists
+  ansible.builtin.stat:
+    path: /usr/local/bin/k3s
+  register: k3s_binary
+
+- name: Check whether K3s server service exists
+  ansible.builtin.stat:
+    path: /etc/systemd/system/k3s.service
+  register: k3s_service
+
+- name: Validate installation consistency
+  ansible.builtin.assert:
+    that:
+      - k3s_binary.stat.exists == k3s_service.stat.exists
+    fail_msg: K3s installation is incomplete and requires investigation
+
+- name: Install K3s server if absent
+  when:
+    - not k3s_binary.stat.exists
+    - not ansible_check_mode
+  block:
+    - name: Download K3s installer
+      ansible.builtin.get_url:
+        url: https://get.k3s.io
+        dest: /tmp/install-k3s.sh
+        mode: "0755"
+
+    - name: Execute K3s installer
+      ansible.builtin.command:
+        cmd: /bin/sh /tmp/install-k3s.sh
+      environment:
+        INSTALL_K3S_VERSION: "{{ k3s_install_version }}"
+        INSTALL_K3S_EXEC: server
+        INSTALL_K3S_SKIP_START: "true"
+        INSTALL_K3S_SKIP_ENABLE: "true"
+
+    - name: Remove installer
+      ansible.builtin.file:
+        path: /tmp/install-k3s.sh
+        state: absent

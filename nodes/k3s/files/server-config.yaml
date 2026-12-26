@@ -1,0 +1,6 @@
+disable:
+  - traefik
+  - servicelb
+  - local-storage
+  - metrics-server
+  - coredns
