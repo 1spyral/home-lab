@@ -11,7 +11,6 @@
     "grafana": "scripts/grafana-dashboard.sh",
     "longhorn": "scripts/longhorn-dashboard.sh",
     "traefik": "scripts/traefik-dashboard.sh",
-    "lint": "yamllint .",
     "format": "prettier --write '**/*.{yaml,yml,json,md}'",
     "format:check": "prettier --check '**/*.{yaml,yml,json,md}'",
     "format:opentofu": "tofu fmt -recursive opentofu",
