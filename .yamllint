@@ -6,8 +6,5 @@ rules:
 
 ignore: |
   .yamllint
-  .sops.yaml
-  **/*.sops.yaml
-  **/*.enc.yaml
   gotk-components.yaml
   .github/*

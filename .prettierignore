@@ -1,3 +1,0 @@
-# Avoid formatting encrypted SOPS files
-**/*.sops.yaml
-**/*.enc.yaml
