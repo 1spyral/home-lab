@@ -3,14 +3,15 @@
 ## 1. Prepare the hosts
 
 - On the workstation, install Ansible, `kubectl`, `kustomize`, [KSOPS as a legacy Kustomize plugin](https://github.com/viaduct-ai/kustomize-sops/blob/master/README-legacy.md), `sops`, `age`, `bun`, and `flux`.
-- On each Ubuntu node, install Python 3 and enable SSH and sudo for the Ansible user.
-- Review [the inventory](nodes/inventory.yaml). Set the SSH user and host aliases, match the inventory names to the K3s node names, and make sure `firewall_rules` allows your SSH port before running Ansible. The server rules allow TCP 2222 for SSH and TCP 6443 for the API.
-- Review the [K3s UFW rules](https://docs.k3s.io/installation/requirements#ufw) for pod and service traffic.
-- Mount each Longhorn filesystem persistently before running Ansible. On the server, run `findmnt -n -o UUID --mountpoint /var/lib/longhorn` and match its output to `longhorn_filesystem_uuid` in the inventory.
+- On each Ubuntu node, install Python 3 and set up SSH public-key access and sudo for the Ansible user. Run a test SSH login to verify the host key before running Ansible.
+- Review [the inventory](nodes/inventory.yaml) for SSH users, aliases, and host groups. K3s uses the inventory hostname as the node name by default. Set `k3s_node_ip` in the corresponding `nodes/host_vars/<node>/k3s.yaml` file.
+- Review the host firewall rules for [the server](nodes/host_vars/gloo-server/firewall.yaml) and [the laptop](nodes/host_vars/gloo-laptop/firewall.yaml), plus the [shared K3s rules](nodes/group_vars/k3s_nodes/firewall.yaml). The server allows TCP 2222 for SSH and TCP 6443 for the API. The laptop allows TCP 22 for SSH from `10.0.0.0/24`. Update the peer IPs for Flannel VXLAN and kubelet traffic if the node addresses change.
+- Mount the Longhorn filesystem persistently on `gloo-server`. Run `findmnt -n -o UUID --mountpoint /var/lib/longhorn` on the server and match its output to `longhorn_filesystem_uuid` in [the server's host variables](nodes/host_vars/gloo-server/main.yaml).
+- Make the Ansible age identity available to SOPS on the workstation. If you use an identity file, set `SOPS_AGE_KEY_FILE` to its absolute path before changing directories. Ansible loads `ansible_become_password` from each host's `secrets.sops.yaml` under `nodes/host_vars/`. To change a password, run `sops edit nodes/host_vars/<node>/secrets.sops.yaml` from the repo root.
 
 ## 2. Configure the K3s server
 
-From the repository root, install the collections and run the server plays:
+From the repository root, install the collections and run the server plays.
 
 ```sh
 cd nodes
@@ -19,7 +20,7 @@ ansible-playbook playbook.yaml --limit k3s_servers
 cd ..
 ```
 
-Add `--ask-become-pass` if sudo requires a password. Ansible configures the firewall, validates the Longhorn mount, installs storage dependencies, starts `iscsid`, and brings up K3s.
+The playbook installs common packages and configures power management, SSH, UFW, and Fail2Ban. On `gloo-server`, it also validates the Longhorn mount, starts `iscsid`, and installs Intel GPU support. The K3s role renders `/etc/rancher/k3s/config.yaml` from the server group variables and the host's `k3s.yaml`, then starts K3s and waits for the node to become ready.
 
 Copy `/etc/rancher/k3s/k3s.yaml` from the server with sudo to `~/.kube/home-lab.yaml` on your workstation. Keep the file private. With the default loopback address in the kubeconfig, run `./scripts/kube-tunnel.sh --target gloo` in a separate terminal using your server's SSH alias.
 
@@ -30,6 +31,8 @@ kubectl get nodes
 ```
 
 ## 3. Deploy CoreDNS
+
+The [server group variables](nodes/group_vars/k3s_servers.yaml) disable the bundled K3s CoreDNS. Apply the repository's CoreDNS manifests.
 
 ```sh
 kubectl apply -k infra/coredns
@@ -67,21 +70,15 @@ flux get kustomizations
 
 Check that the Git source and Kustomizations report `Ready=True`.
 
-## 6. Join the optional K3s agent
+## 6. Join `gloo-laptop` as a K3s agent
 
-1. Set `server:` in [`laptop-config.yaml`](nodes/k3s/files/laptop-config.yaml) to the API endpoint reachable from the agent. Add the agent's SSH allow rule in the inventory and review [K3s network requirements](https://docs.k3s.io/installation/requirements#networking) for traffic between nodes.
-2. Read the join token on the server with `sudo cat /var/lib/rancher/k3s/server/agent-token`. From the repository root, open the encrypted file using the Ansible age identity configured in [`.sops.yaml`](.sops.yaml):
+With the server running, confirm that `k3s_server_url` in [the agent group variables](nodes/group_vars/k3s_agents.yaml) is reachable from `gloo-laptop`. The current endpoint is `https://10.0.0.14:6443`. Review the node IP, label, and taint in [the laptop's K3s variables](nodes/host_vars/gloo-laptop/k3s.yaml).
 
-   ```sh
-   mkdir -p nodes/secrets
-   sops edit nodes/secrets/k3s.sops.yaml
-   ```
+Run the playbook from `nodes/`. Keep SSH and sudo access to `gloo-server` available because Ansible delegates token creation and readiness checks to it even when the play targets only the laptop. The NVIDIA role installs the driver and Container Toolkit and may reboot the laptop after a driver change.
 
-3. Save `k3s_agent_token: "<join token>"` in the editor, then from `nodes/` run:
+```sh
+ansible-playbook playbook.yaml --limit gloo-laptop
+kubectl get nodes -o wide
+```
 
-   ```sh
-   ansible-playbook playbook.yaml --limit k3s_agents
-   kubectl get nodes
-   ```
-
-   Check that the agent reports `Ready`.
+On first join, Ansible generates a bootstrap token on the server with a one-hour lifetime and writes it to `/etc/rancher/k3s/agent-token` on the laptop. If an initial join fails and the token expires, rerun the play with `--extra-vars k3s_force_bootstrap_token=true` to generate a fresh token. The play waits for the node to become ready. Confirm that `gloo-laptop` reports `Ready` in the output.

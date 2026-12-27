@@ -6,9 +6,9 @@ Traefik is the cluster ingress controller that fronts all HTTP/S traffic, expose
 
 **Components**
 
-| Component         | Port   | Path             | Notes                                     |
-| ----------------- | ------ | ---------------- | ----------------------------------------- |
-| Traefik HelmChart | 80/443 | `helmchart.yaml` | Installs `traefik/traefik` (chart 37.1.1) |
+| Component           | Port   | Path               | Notes                                        |
+| ------------------- | ------ | ------------------ | -------------------------------------------- |
+| Traefik HelmRelease | 80/443 | `helmrelease.yaml` | Installs `traefik/traefik` into `networking` |
 
 **Apply**
 
@@ -20,6 +20,7 @@ kubectl apply -k infra/traefik
 
 - `bun run traefik` (alias for `scripts/traefik-dashboard.sh`) port-forwards Traefik and opens the dashboard; pass `-p` to pick a different local port.
 
-**NodePort bindings**
+**Placement and host ports**
 
-- Traefik runs with `service.type: ClusterIP` but `deployment.hostNetwork: true` plus `ports.web.hostPort=80` and `ports.websecure.hostPort=443`. Each pod therefore binds the host ports directly on every node, so external traffic hits the node network stack without a separate NodePort service.
+- [Traefik values](values.yaml) select nodes labeled `homelab.local/ingress=true`. [`gloo-server`](../../nodes/host_vars/gloo-server/k3s.yaml) carries that label.
+- Traefik uses a ClusterIP service and binds host ports 80 and 443 on the ingress node. Rollouts allow one unavailable pod and zero surge pods so the replacement can bind those ports after the previous pod exits.

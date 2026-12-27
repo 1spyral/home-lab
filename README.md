@@ -15,13 +15,14 @@ managed via GitOps.
 
 ### Cluster
 
-- k3s
-- Single-node cluster (control plane + workloads)
+- Two-node K3s: one always-on server and one intermittent agent
+- Ansible manages host setup, GPU dependencies, and K3s node deployment
 
 ### GitOps
 
 - Flux for reconciliation
 - All day-2 changes applied via Git
+- Renovate opens dependency update PRs for Bun, GitHub Actions, and OpenTofu, and CI validates its configuration
 
 ### Ingress
 
@@ -42,6 +43,7 @@ managed via GitOps.
 
 ## Node Info
 
-| Name        | Role(s)                      | CPU                         | RAM  | Storage    |
-| ----------- | ---------------------------- | --------------------------- | ---- | ---------- |
-| gloo-server | control plane, central brain | Intel i9-13900 (32 threads) | 64GB | 3.6TB NVMe |
+| Name        | Roles                              | OS                 | CPU                               | RAM   | Storage     | Discrete GPU                              | Integrated GPU                                |
+| ----------- | ---------------------------------- | ------------------ | --------------------------------- | ----- | ----------- | ----------------------------------------- | --------------------------------------------- |
+| gloo-server | control plane, ingress, storage    | Ubuntu 24.04.5 LTS | Intel i9-13900 (32 threads)       | 64 GB | 3.6 TB NVMe | Intel Arc A380                            | Intel UHD Graphics 770                        |
+| gloo-laptop | intermittent agent, CUDA workloads | Ubuntu 26.04.1 LTS | Intel Core i7-10750H (12 threads) | 16 GB | 500 GB NVMe | NVIDIA GeForce GTX 1660 Ti Mobile (6 GiB) | Intel UHD Graphics (Comet Lake-H GT2, unused) |
