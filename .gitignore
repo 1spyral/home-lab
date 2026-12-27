@@ -1,5 +1,4 @@
 package-lock.json
-bun.lock
 node_modules
 
 # OpenTofu / Terraform local data and credentials
