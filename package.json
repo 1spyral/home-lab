@@ -15,6 +15,7 @@
     "format:check": "prettier --check '**/*.{yaml,yml,json,md}'",
     "format:opentofu": "tofu fmt -recursive opentofu",
     "format:opentofu:check": "tofu fmt -check -recursive opentofu",
+    "lint:ansible": "cd nodes && ANSIBLE_VARS_ENABLED=host_group_vars ansible-lint",
     "renovate:check": "renovate-config-validator --strict"
   },
   "devDependencies": {

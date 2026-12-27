@@ -10,11 +10,11 @@
     owner: root
     group: root
     mode: "0644"
-  register: ghostty_terminfo
+  register: common_ghostty_terminfo
 
 - name: Check whether Ghostty terminfo is installed
   ansible.builtin.command: infocmp xterm-ghostty
-  register: ghostty_terminfo_check
+  register: common_ghostty_terminfo_check
   changed_when: false
   failed_when: false
   check_mode: false
@@ -22,4 +22,4 @@
 - name: Compile Ghostty terminfo
   ansible.builtin.command:
     cmd: tic -x -o /usr/share/terminfo /etc/ghostty.terminfo
-  when: ghostty_terminfo.changed or ghostty_terminfo_check.rc != 0
+  when: common_ghostty_terminfo.changed or common_ghostty_terminfo_check.rc != 0

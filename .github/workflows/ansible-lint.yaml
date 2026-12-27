@@ -1,0 +1,31 @@
+name: Ansible Checks
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Ansible Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Install Ansible lint tools
+        run: python -m pip install ansible-core==2.22.1 ansible-lint==26.11.1
+
+      - name: Install Ansible collections
+        run: ansible-galaxy collection install -r nodes/requirements.yaml
+
+      - name: Lint Ansible
+        run: bun run lint:ansible

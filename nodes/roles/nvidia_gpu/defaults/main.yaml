@@ -1,1 +1,1 @@
-nvidia_driver_version: 620
+nvidia_gpu_driver_version: "{{ nvidia_driver_version | default(620) }}"
