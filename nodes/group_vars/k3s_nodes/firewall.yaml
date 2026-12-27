@@ -1,0 +1,11 @@
+---
+firewall_k3s_rules:
+  # Pod network
+  - from_ip: 10.42.0.0/16
+
+  # Service network
+  - from_ip: 10.43.0.0/16
+
+  # Forwarded pod traffic
+  - from_ip: 10.42.0.0/16
+    route: true

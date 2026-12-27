@@ -5,11 +5,16 @@
 
 - name: Configure firewall rules
   community.general.ufw:
-    rule: allow
-    port: "{{ item.port }}"
-    proto: "{{ item.proto }}"
-    from_ip: "{{ item.from_ip }}"
-  loop: "{{ firewall_rules }}"
+    rule: "{{ item.rule | default('allow') }}"
+    port: "{{ item.port | default(omit) }}"
+    proto: "{{ item.proto | default(omit) }}"
+    from_ip: "{{ item.from_ip | default('any') }}"
+    to_ip: "{{ item.to_ip | default('any') }}"
+    interface: "{{ item.interface | default(omit) }}"
+    direction: "{{ item.direction | default(omit) }}"
+    route: "{{ item.route | default(false) }}"
+    delete: "{{ item.delete | default(false) }}"
+  loop: "{{ firewall_rules + firewall_k3s_rules }}"
 
 - name: Configure default incoming policy
   community.general.ufw:

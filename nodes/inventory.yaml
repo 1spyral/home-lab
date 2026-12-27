@@ -7,14 +7,6 @@ all:
     gloo-server:
       ansible_host: gloo
 
-      firewall_rules:
-        - port: "2222"
-          proto: tcp
-          from_ip: any
-        - port: "6443"
-          proto: tcp
-          from_ip: any
-
       longhorn_filesystem_uuid: "05a2ff73-dcca-4a44-ad1d-b2a1a20a9194"
 
       k3s_config_file: server-config.yaml
@@ -25,17 +17,19 @@ all:
       k3s_config_file: laptop-config.yaml
 
   children:
-    k3s_servers:
-      vars:
-        k3s_mode: server
-      hosts:
-        gloo-server:
+    k3s_nodes:
+      children:
+        k3s_servers:
+          vars:
+            k3s_mode: server
+          hosts:
+            gloo-server:
 
-    k3s_agents:
-      vars:
-        k3s_mode: agent
-      hosts:
-        gloo-laptop:
+        k3s_agents:
+          vars:
+            k3s_mode: agent
+          hosts:
+            gloo-laptop:
 
     intel_gpu:
       hosts:

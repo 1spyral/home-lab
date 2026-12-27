@@ -1,0 +1,16 @@
+---
+firewall_rules:
+  # SSH from local network
+  - port: "22"
+    proto: tcp
+    from_ip: 10.0.0.0/24
+
+  # Flannel VXLAN
+  - port: "8472"
+    proto: udp
+    from_ip: 10.0.0.14
+
+  # Kubelet
+  - port: "10250"
+    proto: tcp
+    from_ip: 10.0.0.14
