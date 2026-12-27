@@ -1,0 +1,7 @@
+k3s_node_ip: 10.0.0.15
+
+k3s_node_labels:
+  - homelab.local/availability=intermittent
+
+k3s_node_taints:
+  - homelab.local/intermittent=true:NoSchedule

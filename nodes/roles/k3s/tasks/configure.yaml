@@ -8,8 +8,8 @@
     mode: "0755"
 
 - name: Deploy K3s configuration
-  ansible.builtin.copy:
-    src: "{{ k3s_config_file }}"
+  ansible.builtin.template:
+    src: config.yaml.j2
     dest: /etc/rancher/k3s/config.yaml
     owner: root
     group: root

@@ -1,0 +1,28 @@
+node-name: {{ k3s_node_name | default(inventory_hostname) | to_json }}
+node-ip: {{ k3s_node_ip | to_json }}
+
+{% if k3s_mode == 'agent' %}
+server: {{ k3s_server_url | to_json }}
+token-file: /etc/rancher/k3s/agent-token
+{% endif %}
+
+{% if k3s_mode == 'server' and k3s_disabled_components %}
+disable:
+{% for component in k3s_disabled_components %}
+  - {{ component | to_json }}
+{% endfor %}
+{% endif %}
+
+{% if k3s_node_labels %}
+node-label:
+{% for label in k3s_node_labels %}
+  - {{ label | to_json }}
+{% endfor %}
+{% endif %}
+
+{% if k3s_node_taints %}
+node-taint:
+{% for taint in k3s_node_taints %}
+  - {{ taint | to_json }}
+{% endfor %}
+{% endif %}
