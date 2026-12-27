@@ -1,0 +1,29 @@
+---
+- name: Ensure Intel GPU firmware and diagnostic tools are installed
+  ansible.builtin.apt:
+    name:
+      - "{{ intel_gpu_firmware_packages[ansible_facts['distribution_version']] }}"
+      - intel-gpu-tools
+      - pciutils
+    state: present
+
+- name: Verify Intel GPU render devices
+  ansible.builtin.shell: |
+    found=false
+
+    for device in /sys/class/drm/renderD*; do
+      [ -r "$device/device/vendor" ] || continue
+      [ "$(cat "$device/device/vendor")" = "0x8086" ] || continue
+      [ -c "/dev/dri/${device##*/}" ] || continue
+
+      echo "/dev/dri/${device##*/}"
+      found=true
+    done
+
+    test "$found" = true
+  register: intel_gpu_devices
+  changed_when: false
+
+- name: Display discovered Intel GPUs
+  ansible.builtin.debug:
+    var: intel_gpu_devices.stdout_lines

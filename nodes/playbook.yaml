@@ -41,6 +41,13 @@
   roles:
     - storage
 
+- name: Configure Intel GPU hosts
+  hosts: intel_gpu
+  become: true
+  tags: intel_gpu
+  roles:
+    - intel_gpu
+
 - name: Configure NVIDIA GPU hosts
   hosts: nvidia_gpu
   become: true
