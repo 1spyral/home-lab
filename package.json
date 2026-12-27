@@ -15,10 +15,12 @@
     "format": "prettier --write '**/*.{yaml,yml,json,md}'",
     "format:check": "prettier --check '**/*.{yaml,yml,json,md}'",
     "format:opentofu": "tofu fmt -recursive opentofu",
-    "format:opentofu:check": "tofu fmt -check -recursive opentofu"
+    "format:opentofu:check": "tofu fmt -check -recursive opentofu",
+    "renovate:check": "renovate-config-validator --strict"
   },
   "devDependencies": {
     "cf": "^1.4.0",
-    "prettier": "3.10.3"
+    "prettier": "3.10.3",
+    "renovate": "45.54.6"
   }
 }
