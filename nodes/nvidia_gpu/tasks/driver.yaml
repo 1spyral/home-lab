@@ -1,0 +1,18 @@
+---
+- name: Install NVIDIA driver and utilities
+  ansible.builtin.apt:
+    name:
+      - "linux-modules-nvidia-{{ nvidia_driver_version }}-server-open-generic"
+      - "nvidia-driver-{{ nvidia_driver_version }}-server-open"
+      - "nvidia-utils-{{ nvidia_driver_version }}-server"
+    state: present
+  register: nvidia_driver_install
+
+- name: Reboot after NVIDIA driver installation
+  ansible.builtin.reboot:
+    reboot_timeout: 300
+  when: nvidia_driver_install.changed
+
+- name: Verify NVIDIA driver
+  ansible.builtin.command: nvidia-smi
+  changed_when: false

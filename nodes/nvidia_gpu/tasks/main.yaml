@@ -1,0 +1,6 @@
+---
+- name: Configure NVIDIA driver
+  ansible.builtin.import_tasks: driver.yaml
+
+- name: Configure NVIDIA Container Toolkit
+  ansible.builtin.import_tasks: toolkit.yaml

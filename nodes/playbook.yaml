@@ -34,6 +34,13 @@
   roles:
     - storage
 
+- name: Configure NVIDIA GPU hosts
+  hosts: nvidia_gpu
+  become: true
+  tags: nvidia_gpu
+  roles:
+    - nvidia_gpu
+
 - name: Configure K3s nodes
   hosts: k3s_servers:k3s_agents
   become: true
