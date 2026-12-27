@@ -55,8 +55,16 @@
   roles:
     - nvidia_gpu
 
-- name: Configure K3s nodes
-  hosts: k3s_servers:k3s_agents
+- name: Configure K3s servers
+  hosts: k3s_servers
+  become: true
+  any_errors_fatal: true
+  tags: k3s
+  roles:
+    - k3s
+
+- name: Configure K3s agents
+  hosts: k3s_agents
   become: true
   tags: k3s
   roles:

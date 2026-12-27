@@ -6,7 +6,7 @@
   ansible.builtin.import_tasks: configure.yaml
   when: not ansible_check_mode or k3s_service.stat.exists
 
-- name: Configure K3s agent secrets
+- name: Provision K3s agent authentication
   ansible.builtin.import_tasks: secrets.yaml
   when:
     - k3s_mode == 'agent'
