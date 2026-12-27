@@ -14,6 +14,8 @@ Cert-Manager keeps certificates current via ACME; ClusterIssuers use Cloudflare 
 
 **Apply**
 
+For a standalone deployment, decrypt the Cloudflare Secret with SOPS in your build input before running this command. In this home lab, the Flux `infra` Kustomization handles decryption.
+
 ```sh
 kubectl apply -k infra/cert-manager
 ```
