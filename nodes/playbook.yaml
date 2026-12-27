@@ -6,6 +6,13 @@
   roles:
     - common
 
+- name: Configure SSH
+  hosts: all
+  become: true
+  tags: ssh
+  roles:
+    - ssh
+
 - name: Configure firewall
   hosts: all
   become: true
