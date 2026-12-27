@@ -6,6 +6,13 @@
   roles:
     - common
 
+- name: Configure power management
+  hosts: all
+  become: true
+  tags: power_management
+  roles:
+    - power_management
+
 - name: Configure SSH
   hosts: all
   become: true

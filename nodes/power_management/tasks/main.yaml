@@ -1,0 +1,28 @@
+---
+- name: Ensure logind configuration directory exists
+  ansible.builtin.file:
+    path: /etc/systemd/logind.conf.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Configure always-on power policy
+  ansible.builtin.copy:
+    src: 99-server.conf
+    dest: /etc/systemd/logind.conf.d/99-server.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart logind
+
+- name: Mask sleep and hibernation targets
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    masked: true
+  loop:
+    - sleep.target
+    - suspend.target
+    - hibernate.target
+    - hybrid-sleep.target
+    - suspend-then-hibernate.target
