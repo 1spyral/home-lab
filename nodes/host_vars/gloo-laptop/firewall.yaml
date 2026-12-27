@@ -1,4 +1,3 @@
----
 firewall_rules:
   # SSH from local network
   - port: "22"

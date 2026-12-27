@@ -1,4 +1,3 @@
----
 firewall_rules:
   # SSH
   - port: "2222"

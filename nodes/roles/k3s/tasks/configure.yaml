@@ -1,4 +1,3 @@
----
 - name: Ensure K3s configuration directory exists
   ansible.builtin.file:
     path: /etc/rancher/k3s

@@ -22,7 +22,6 @@
 #                 name: kbw-productsdisplay
 #                 port:
 #                   number: 3000
----
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:

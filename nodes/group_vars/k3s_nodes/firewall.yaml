@@ -1,4 +1,3 @@
----
 firewall_k3s_rules:
   # Pod network
   - from_ip: 10.42.0.0/16

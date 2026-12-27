@@ -1,4 +1,3 @@
----
 - name: Ensure Intel GPU firmware and diagnostic tools are installed
   ansible.builtin.apt:
     name:

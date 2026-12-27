@@ -1,4 +1,3 @@
----
 - name: Install OpenSSH server
   ansible.builtin.apt:
     name: openssh-server

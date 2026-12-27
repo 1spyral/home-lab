@@ -1,4 +1,3 @@
----
 - name: Configure NVIDIA driver
   ansible.builtin.import_tasks: driver.yaml
 

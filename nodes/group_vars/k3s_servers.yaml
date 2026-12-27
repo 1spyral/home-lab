@@ -1,4 +1,3 @@
----
 k3s_disabled_components:
   - traefik
   - servicelb

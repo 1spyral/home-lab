@@ -1,4 +1,3 @@
----
 intel_gpu_firmware_packages:
   "24.04": linux-firmware
   "26.04": linux-firmware-intel-graphics
