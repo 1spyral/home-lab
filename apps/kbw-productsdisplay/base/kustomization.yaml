@@ -5,5 +5,5 @@ kind: Kustomization
 resources:
   - api
   # - web
-  - ghcr-pull-secret.enc.yaml
+  - ghcr-pull-secret.sops.yaml
   - ingress.yaml

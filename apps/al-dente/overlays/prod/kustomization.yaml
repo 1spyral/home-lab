@@ -11,7 +11,7 @@ resources:
 patches:
   - path: backend-configmap.yaml
   - path: frontend-configmap.yaml
-  - path: secrets.enc.yaml
+  - path: secrets.sops.yaml
 
 images:
   - name: ghcr.io/al-dente-ai/al-dente-backend

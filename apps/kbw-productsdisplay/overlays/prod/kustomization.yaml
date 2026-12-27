@@ -5,11 +5,11 @@ resources:
   - ../../base
   - namespace.yaml
 patches:
-  - path: ghcr-pull-secret.enc.yaml
+  - path: ghcr-pull-secret.sops.yaml
   - path: api-configmap.yaml
-  - path: api-secrets.enc.yaml
+  - path: api-secrets.sops.yaml
     # - path: web-configmap.yaml
-    # - path: web-secrets.enc.yaml
+    # - path: web-secrets.sops.yaml
 images:
   # - name: ghcr.io/1spyral/kbw-productsdisplay
   #   newTag: latest

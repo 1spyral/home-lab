@@ -5,6 +5,6 @@ namespace: browserless
 resources:
   - namespace.yaml
   - configmap.yaml
-  - secrets.enc.yaml
+  - secrets.sops.yaml
   - deployment.yaml
   - service.yaml

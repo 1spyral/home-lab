@@ -4,6 +4,6 @@ kind: Kustomization
 
 resources:
   - configmap.yaml
-  - secrets.enc.yaml
+  - secrets.sops.yaml
   - deployment.yaml
   - service.yaml

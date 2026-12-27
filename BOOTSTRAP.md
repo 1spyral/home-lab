@@ -40,15 +40,15 @@ kubectl -n kube-system rollout status deployment/coredns --timeout=180s
 
 Restore the age identities for the existing secrets and point `SOPS_AGE_KEY_FILE` at the identity file. For a new cluster identity, generate it with `age-keygen`, update the recipients in [`.sops.yaml`](.sops.yaml), and run `sops updatekeys <file>` on each affected file using an existing identity. If you lack that identity, recreate the secrets with your own values and encrypt them with SOPS.
 
-Use `sops edit <file>` to update existing secrets.
+Use the `.sops.yaml` suffix for encrypted secrets and `sops edit <file>` to update existing secrets.
 
-| File                                                      | Required values                                               |
-| --------------------------------------------------------- | ------------------------------------------------------------- |
-| `cluster/flux-system/sops-age-secret.enc.yaml`            | Cluster decryption identity in `age.agekey`                   |
-| `cluster/flux-system/flux-system-secret.enc.yaml`         | GitHub SSH deploy key, public key, and verified `known_hosts` |
-| `cluster/flux-system/github-token-secret.enc.yaml`        | GitHub App ID, installation ID, and private key               |
-| `cluster/flux-system/images/*/ghcr-pull-secret.enc.yaml`  | Registry credentials for the configured image repositories    |
-| `infra/cert-manager/cloudflare-api-token-secret.enc.yaml` | Cloudflare DNS API token                                      |
+| File                                                       | Required values                                               |
+| ---------------------------------------------------------- | ------------------------------------------------------------- |
+| `cluster/flux-system/sops-age-secret.sops.yaml`            | Cluster decryption identity in `age.agekey`                   |
+| `cluster/flux-system/flux-system-secret.sops.yaml`         | GitHub SSH deploy key, public key, and verified `known_hosts` |
+| `cluster/flux-system/github-token-secret.sops.yaml`        | GitHub App ID, installation ID, and private key               |
+| `cluster/flux-system/images/*/ghcr-pull-secret.sops.yaml`  | Registry credentials for the configured image repositories    |
+| `infra/cert-manager/cloudflare-api-token-secret.sops.yaml` | Cloudflare DNS API token                                      |
 
 If using a different repo or branch, update [`gotk-sync.yaml`](cluster/flux-system/gotk-sync.yaml). Push any GitOps manifest and encrypted secret changes to the branch Flux watches before bootstrapping.
 
@@ -70,12 +70,11 @@ Check that the Git source and Kustomizations report `Ready=True`.
 ## 6. Join the optional K3s agent
 
 1. Set `server:` in [`laptop-config.yaml`](nodes/k3s/files/laptop-config.yaml) to the API endpoint reachable from the agent. Add the agent's SSH allow rule in the inventory and review [K3s network requirements](https://docs.k3s.io/installation/requirements#networking) for traffic between nodes.
-2. Read the join token on the server with `sudo cat /var/lib/rancher/k3s/server/agent-token`. From the repository root, open the encrypted file using [the node SOPS config](nodes/.sops.yaml) and its matching age identity:
+2. Read the join token on the server with `sudo cat /var/lib/rancher/k3s/server/agent-token`. From the repository root, open the encrypted file using the Ansible age identity configured in [`.sops.yaml`](.sops.yaml):
 
    ```sh
-   cd nodes
-   mkdir -p secrets
-   sops edit secrets/k3s.sops.yaml
+   mkdir -p nodes/secrets
+   sops edit nodes/secrets/k3s.sops.yaml
    ```
 
 3. Save `k3s_agent_token: "<join token>"` in the editor, then from `nodes/` run:

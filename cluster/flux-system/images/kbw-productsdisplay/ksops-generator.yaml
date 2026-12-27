@@ -4,4 +4,4 @@ kind: ksops
 metadata:
   name: ksops-secret-generator
 files:
-  - ghcr-pull-secret.enc.yaml
+  - ghcr-pull-secret.sops.yaml

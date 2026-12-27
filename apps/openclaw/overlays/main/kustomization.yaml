@@ -19,7 +19,7 @@ generatorOptions:
     app: openclaw
 
 patches:
-  - path: secrets.enc.yaml
+  - path: secrets.sops.yaml
 
 images:
   - name: ghcr.io/openclaw/openclaw

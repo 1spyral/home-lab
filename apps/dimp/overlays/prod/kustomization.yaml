@@ -4,9 +4,9 @@ namespace: dimp
 resources:
   - ../../base
 patches:
-  - path: dimp-auth-secrets.enc.yaml
-  - path: dimp-bot-secrets.enc.yaml
-  - path: dimp-server-secrets.enc.yaml
+  - path: dimp-auth-secrets.sops.yaml
+  - path: dimp-bot-secrets.sops.yaml
+  - path: dimp-server-secrets.sops.yaml
   - path: dimp-auth-env.patch.yaml
   - path: dimp-server-env.patch.yaml
 images:

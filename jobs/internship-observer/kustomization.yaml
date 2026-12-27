@@ -3,9 +3,9 @@ kind: Kustomization
 namespace: internship-observer
 resources:
   - namespace.yaml
-  - secrets.enc.yaml
-  - credentials-secret.enc.yaml
-  - ghcr-pull-secret.enc.yaml
+  - secrets.sops.yaml
+  - credentials-secret.sops.yaml
+  - ghcr-pull-secret.sops.yaml
   - cronjob.yaml
 images:
   - name: ghcr.io/williamwu277/observer

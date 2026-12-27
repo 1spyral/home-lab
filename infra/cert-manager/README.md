@@ -6,11 +6,11 @@ Cert-Manager keeps certificates current via ACME; ClusterIssuers use Cloudflare 
 
 **Components**
 
-| Component         | Path                                   | Notes                                                      |
-| ----------------- | -------------------------------------- | ---------------------------------------------------------- |
-| HelmChart         | `helmchart.yaml`                       | Installs Cert-Manager and CRDs into `cert-manager`.        |
-| ClusterIssuers    | `clusterissuers.yaml`                  | Defines staging + prod issuers that call Cloudflare DNS.   |
-| Cloudflare secret | `cloudflare-api-token-secret.enc.yaml` | SOPS-encrypted `cloudflare-api-token` used by the solvers. |
+| Component         | Path                                    | Notes                                                      |
+| ----------------- | --------------------------------------- | ---------------------------------------------------------- |
+| HelmChart         | `helmchart.yaml`                        | Installs Cert-Manager and CRDs into `cert-manager`.        |
+| ClusterIssuers    | `clusterissuers.yaml`                   | Defines staging + prod issuers that call Cloudflare DNS.   |
+| Cloudflare secret | `cloudflare-api-token-secret.sops.yaml` | SOPS-encrypted `cloudflare-api-token` used by the solvers. |
 
 **Apply**
 
@@ -20,4 +20,4 @@ kubectl apply -k infra/cert-manager
 
 **Notes**
 
-- Cloudflare is the DNS provider for the ACME solvers, and the API token secret is stored encrypted with SOPS (see `cloudflare-api-token-secret.enc.yaml`).
+- Cloudflare is the DNS provider for the ACME solvers, and the API token secret is stored encrypted with SOPS (see `cloudflare-api-token-secret.sops.yaml`).
