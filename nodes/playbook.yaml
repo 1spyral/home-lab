@@ -13,6 +13,13 @@
   roles:
     - firewall
 
+- name: Configure Fail2Ban
+  hosts: all
+  become: true
+  tags: fail2ban
+  roles:
+    - fail2ban
+
 - name: Configure storage hosts
   hosts: storage
   become: true

@@ -1,0 +1,10 @@
+- name: Validate Fail2Ban configuration
+  ansible.builtin.command: fail2ban-client -t
+  changed_when: false
+  listen: Reload Fail2Ban
+
+- name: Reload Fail2Ban service
+  ansible.builtin.systemd_service:
+    name: fail2ban
+    state: reloaded
+  listen: Reload Fail2Ban
