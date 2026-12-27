@@ -1,0 +1,25 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "dependencyDashboard": {
+    "enabled": true,
+    "pinned": true
+  },
+  "automerge": false,
+  "enabledManagers": ["bun", "github-actions", "terraform"],
+  "packageRules": [
+    {
+      "matchManagers": ["bun", "github-actions", "terraform"],
+      "schedule": ["* * * * 1"]
+    },
+    {
+      "matchManagers": ["terraform"],
+      "matchFileNames": ["!opentofu/*/**"],
+      "enabled": false
+    },
+    {
+      "matchManagers": ["terraform"],
+      "matchDatasources": ["terraform-provider", "terraform-module"],
+      "registryUrls": ["https://registry.opentofu.org"]
+    }
+  ]
+}
