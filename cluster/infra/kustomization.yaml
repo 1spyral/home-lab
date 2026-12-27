@@ -8,5 +8,6 @@ resources:
   - ../../infra/cnpg/
   - ../../infra/coredns/
   - ../../infra/longhorn/
+  - ../../infra/node-feature-discovery/
   - ../../infra/observability/
   - ../../infra/traefik/

@@ -1,0 +1,29 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: node-feature-discovery
+  namespace: flux-system
+spec:
+  interval: 30m
+  releaseName: nfd
+  targetNamespace: node-feature-discovery
+  chartRef:
+    kind: OCIRepository
+    name: node-feature-discovery
+  values:
+    master:
+      nodeSelector:
+        homelab.local/availability: always-on
+    gc:
+      nodeSelector:
+        homelab.local/availability: always-on
+    worker:
+      nodeSelector:
+        homelab.local/availability: always-on
+      # To enable discovery on gloo-laptop, remove the worker nodeSelector and uncomment this toleration.
+      # tolerations:
+      #   - key: homelab.local/intermittent
+      #     operator: Equal
+      #     value: "true"
+      #     effect: NoSchedule
