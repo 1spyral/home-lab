@@ -1,40 +1,39 @@
 all:
   vars:
     ansible_user: luke
+    ansible_python_interpreter: /usr/bin/python3
 
   hosts:
     gloo-server:
       ansible_host: gloo
 
-      ansible_python_interpreter: /usr/bin/python3
-
-      longhorn_mount_path: /var/lib/longhorn
-      longhorn_filesystem_uuid: "05a2ff73-dcca-4a44-ad1d-b2a1a20a9194"
-
       firewall_rules:
         - port: "2222"
           proto: tcp
           from_ip: any
-
         - port: "6443"
           proto: tcp
           from_ip: any
 
-      k3s_mode: server
+      longhorn_filesystem_uuid: "05a2ff73-dcca-4a44-ad1d-b2a1a20a9194"
+
       k3s_config_file: server-config.yaml
 
     gloo-laptop:
       ansible_host: gloo-laptop
 
-      k3s_mode: agent
       k3s_config_file: laptop-config.yaml
 
   children:
     k3s_servers:
+      vars:
+        k3s_mode: server
       hosts:
         gloo-server:
 
     k3s_agents:
+      vars:
+        k3s_mode: agent
       hosts:
         gloo-laptop:
 
@@ -47,5 +46,7 @@ all:
         gloo-laptop:
 
     storage:
+      vars:
+        longhorn_mount_path: /var/lib/longhorn
       hosts:
         gloo-server:
