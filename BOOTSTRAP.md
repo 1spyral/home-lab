@@ -69,7 +69,10 @@ flux get sources git
 flux get kustomizations
 ```
 
-Check that the Git source and Kustomizations report `Ready=True`.
+Check that the Git source and Kustomizations report `Ready=True`. The
+`image-automation` Kustomization applies the image repositories, policies, and
+update automations from [`cluster/flux-system/images/`](cluster/flux-system/images/).
+It decrypts their registry credentials using the bootstrapped `sops-age` secret.
 
 ## 6. Join `gloo-laptop` as a K3s agent
 

@@ -5,6 +5,4 @@ resources:
   - kbw-productsdisplay-api
   - kbw-productsdisplay-web
   - imageupdateautomations.yaml
-
-generators:
-  - ksops-generator.yaml
+  - ghcr-pull-secret.sops.yaml

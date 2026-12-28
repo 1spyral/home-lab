@@ -5,6 +5,4 @@ resources:
   - imagerepo.yaml
   - imagepolicy.yaml
   - imageupdateautomation.yaml
-
-generators:
-  - ksops-generator.yaml
+  - ghcr-pull-secret.sops.yaml

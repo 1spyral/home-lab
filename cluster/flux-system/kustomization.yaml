@@ -7,7 +7,6 @@ resources:
   - github-status.yaml
   - gotk-components.yaml
   - gotk-sync.yaml
-  - images/
 
 generators:
   - ksops-generator.yaml

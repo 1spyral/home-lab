@@ -3,6 +3,7 @@ kind: Kustomization
 
 resources:
   - infra.yaml
+  - image-automation.yaml
   - apps-prod.yaml
   - jobs-prod.yaml
   - apps-staging.yaml
