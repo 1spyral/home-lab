@@ -5,16 +5,43 @@
     "pinned": true
   },
   "automerge": false,
-  "enabledManagers": ["bun", "flux", "github-actions", "terraform"],
+  "enabledManagers": [
+    "bun",
+    "flux",
+    "github-actions",
+    "kubernetes",
+    "kustomize",
+    "terraform"
+  ],
   "flux": {
     "managerFilePatterns": [
       "/^infra\/.+\/(helmrelease|helmrepository|helmchart|ocirepository)\\.ya?ml$/"
     ],
     "separateMinorPatch": true
   },
+  "kubernetes": {
+    "managerFilePatterns": [
+      "apps/kbw-productsdisplay/backup/backup-cronjob.yaml",
+      "apps/openclaw/base/deployment.yaml",
+      "apps/whoami/deployment.yaml",
+      "infra/browserless/deployment.yaml",
+      "infra/coredns/deployment.yaml",
+      "jobs/heartbeat/cronjob.yaml"
+    ]
+  },
+  "kustomize": {
+    "includePaths": ["apps/openclaw/overlays/main/kustomization.yaml"]
+  },
   "packageRules": [
     {
-      "matchManagers": ["bun", "flux", "github-actions", "terraform"],
+      "matchManagers": [
+        "bun",
+        "flux",
+        "github-actions",
+        "kubernetes",
+        "kustomize",
+        "terraform"
+      ],
       "schedule": ["* * * * 1"]
     },
     {
@@ -31,6 +58,19 @@
       "matchManagers": ["flux"],
       "matchUpdateTypes": ["minor", "major"],
       "prConcurrentLimit": 1
+    },
+    {
+      "description": "Limit the Kubernetes manager to workload images",
+      "matchManagers": ["kubernetes"],
+      "matchDatasources": ["kubernetes-api"],
+      "enabled": false
+    },
+    {
+      "description": "Update the OpenClaw app image in the Kustomize overlay",
+      "matchManagers": ["kubernetes"],
+      "matchFileNames": ["apps/openclaw/base/deployment.yaml"],
+      "matchPackageNames": ["ghcr.io/openclaw/openclaw"],
+      "enabled": false
     },
     {
       "matchManagers": ["terraform"],
