@@ -4,6 +4,7 @@
   "enabledManagers": [
     "ansible-galaxy",
     "bun",
+    "custom.regex",
     "flux",
     "github-actions",
     "kubernetes",
@@ -37,6 +38,29 @@
     "description": "Kustomize allowlist",
     "includePaths": ["apps/openclaw/overlays/main/kustomization.yaml"]
   },
+  "customManagers": [
+    {
+      "description": "OpenTofu CLI version",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.opentofu-version$/"],
+      "matchStrings": ["^\\s*(?<currentValue>\\S+)\\s*$"],
+      "depNameTemplate": "opentofu/opentofu",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v?(?<version>\\d.*)$",
+      "versioningTemplate": "semver"
+    },
+    {
+      "description": "K3s install version",
+      "customType": "regex",
+      "managerFilePatterns": ["nodes/roles/k3s/defaults/main.yaml"],
+      "matchStrings": [
+        "(?:^|\\r?\\n)k3s_install_version:[ \\t]*[\"']?(?<currentValue>[^\\s\"'#]+)"
+      ],
+      "depNameTemplate": "k3s-io/k3s",
+      "datasourceTemplate": "github-releases",
+      "versioningTemplate": "regex:^v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)\\+k3s(?<build>\\d+)$"
+    }
+  ],
   "packageRules": [
     {
       "description": "Flux version limits",
@@ -50,6 +74,12 @@
       "prConcurrentLimit": 1
     },
     {
+      "description": "K3s minor upgrade limit",
+      "matchManagers": ["custom.regex"],
+      "matchPackageNames": ["k3s-io/k3s"],
+      "allowedVersions": "/^v{{major}}\\.(?:{{minor}}|{{add minor 1}})\\./"
+    },
+    {
       "description": "Kubernetes API update exclusions",
       "matchManagers": ["kubernetes"],
       "matchDatasources": ["kubernetes-api"],
@@ -61,6 +91,12 @@
       "matchFileNames": ["apps/openclaw/base/deployment.yaml"],
       "matchPackageNames": ["ghcr.io/openclaw/openclaw"],
       "enabled": false
+    },
+    {
+      "description": "OpenTofu CLI compatibility",
+      "matchManagers": ["custom.regex"],
+      "matchPackageNames": ["opentofu/opentofu"],
+      "allowedVersions": ">=1.10.0 <2.0.0"
     },
     {
       "description": "Terraform file scope",
