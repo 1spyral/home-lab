@@ -6,9 +6,9 @@ Shared Chromium browser automation for in-cluster jobs and apps.
 
 **Components**
 
-| Component   | Port | Path           | Exposure  | Image                                  |
-| ----------- | ---- | -------------- | --------- | -------------------------------------- |
-| browserless | 3000 | `service.yaml` | ClusterIP | `ghcr.io/browserless/chromium:v2.57.3` |
+| Component   | Port | Path           | Exposure  | Image                                             |
+| ----------- | ---- | -------------- | --------- | ------------------------------------------------- |
+| browserless | 3000 | `service.yaml` | ClusterIP | [`ghcr.io/browserless/chromium`](deployment.yaml) |
 
 **Connections**
 
@@ -26,6 +26,7 @@ Edit shared settings in `configmap.yaml`, then restart with `kubectl -n browserl
 **Deploy**
 
 Managed by Flux through `cluster/flux/infra.yaml`, including SOPS decryption.
+Renovate opens PRs for image updates and merges minor and patch updates after checks pass. Major updates require a manual merge.
 
 For local access:
 

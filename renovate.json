@@ -86,6 +86,16 @@
       "enabled": false
     },
     {
+      "description": "Automerge Browserless minor and patch updates",
+      "matchManagers": ["kubernetes"],
+      "matchFileNames": ["infra/browserless/deployment.yaml"],
+      "matchPackageNames": ["ghcr.io/browserless/chromium"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "automerge": true,
+      "automergeType": "pr",
+      "platformAutomerge": false
+    },
+    {
       "description": "Kubernetes image blacklist",
       "matchManagers": ["kubernetes"],
       "matchFileNames": ["apps/openclaw/base/deployment.yaml"],
