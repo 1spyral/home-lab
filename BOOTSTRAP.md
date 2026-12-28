@@ -2,7 +2,8 @@
 
 ## 1. Prepare the hosts
 
-- On the workstation, install Ansible, `kubectl`, `kustomize`, [KSOPS as a legacy Kustomize plugin](https://github.com/viaduct-ai/kustomize-sops/blob/master/README-legacy.md), `sops`, `age`, `bun`, and `flux`.
+- On a macOS workstation, run `brew bundle` from the repository root. On other workstations, install Ansible, `kubectl`, `kustomize`, `sops`, `age`, `bun`, and `flux`.
+- Install [KSOPS as a legacy Kustomize plugin](https://github.com/viaduct-ai/kustomize-sops/blob/master/README-legacy.md) on the workstation.
 - On each Ubuntu node, install Python 3 and set up SSH public-key access and sudo for the Ansible user. Run a test SSH login to verify the host key before running Ansible.
 - Review [the inventory](nodes/inventory.yaml) for SSH users, aliases, and host groups. K3s uses the inventory hostname as the node name by default. Set `k3s_node_ip` in the corresponding `nodes/host_vars/<node>/k3s.yaml` file.
 - Review the host firewall rules for [the server](nodes/host_vars/gloo-server/firewall.yaml) and [the laptop](nodes/host_vars/gloo-laptop/firewall.yaml), plus the [shared K3s rules](nodes/group_vars/k3s_nodes/firewall.yaml). The server allows TCP 2222 for SSH and TCP 6443 for the API. The laptop allows TCP 22 for SSH from `10.0.0.0/24`. Update the peer IPs for Flannel VXLAN and kubelet traffic if the node addresses change.

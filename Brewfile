@@ -1,0 +1,13 @@
+tap "fluxcd/tap"
+tap "oven-sh/bun"
+
+brew "age"
+brew "ansible"
+brew "ansible-lint"
+brew "fluxcd/tap/flux"
+brew "kubeconform"
+brew "kubernetes-cli"
+brew "kustomize"
+brew "opentofu"
+brew "oven-sh/bun/bun"
+brew "sops"

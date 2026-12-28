@@ -16,6 +16,7 @@
     "format:opentofu": "tofu fmt -recursive opentofu",
     "format:opentofu:check": "tofu fmt -check -recursive opentofu",
     "lint:ansible": "cd nodes && ANSIBLE_VARS_ENABLED=host_group_vars ansible-lint",
+    "lint:k8s": "bun scripts/lint-k8s.js",
     "renovate:check": "renovate-config-validator --strict"
   },
   "devDependencies": {
