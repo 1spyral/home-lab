@@ -18,11 +18,8 @@ spec:
       nodeSelector:
         homelab.local/availability: always-on
     worker:
-      nodeSelector:
-        homelab.local/availability: always-on
-      # To enable discovery on gloo-laptop, remove the worker nodeSelector and uncomment this toleration.
-      # tolerations:
-      #   - key: homelab.local/intermittent
-      #     operator: Equal
-      #     value: "true"
-      #     effect: NoSchedule
+      tolerations:
+        - key: homelab.local/intermittent
+          operator: Equal
+          value: "true"
+          effect: NoSchedule
