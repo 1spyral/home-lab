@@ -8,5 +8,6 @@ resources:
   - ../../infra/coredns/
   - ../../infra/longhorn/
   - ../../infra/node-feature-discovery/
+  - ../../infra/nvidia-device-plugin/
   - ../../infra/observability/
   - ../../infra/traefik/
