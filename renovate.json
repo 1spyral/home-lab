@@ -63,24 +63,24 @@
   ],
   "packageRules": [
     {
-      "description": "Flux version limits",
+      "description": "Limit versions proposed by the Flux manager",
       "matchManagers": ["flux"],
       "allowedVersions": "{{major}}.{{minor}}.x || {{major}}.{{add minor 1}}.x || {{add major 1}}.x"
     },
     {
-      "description": "Flux minor and major PR limit",
+      "description": "Limit concurrent Flux minor and major PRs",
       "matchManagers": ["flux"],
       "matchUpdateTypes": ["minor", "major"],
       "prConcurrentLimit": 1
     },
     {
-      "description": "K3s minor upgrade limit",
+      "description": "Allow K3s patches and the next minor release",
       "matchManagers": ["custom.regex"],
       "matchPackageNames": ["k3s-io/k3s"],
       "allowedVersions": "/^v{{major}}\\.(?:{{minor}}|{{add minor 1}})\\./"
     },
     {
-      "description": "Kubernetes API update exclusions",
+      "description": "Disable Kubernetes API version updates",
       "matchManagers": ["kubernetes"],
       "matchDatasources": ["kubernetes-api"],
       "enabled": false
@@ -94,26 +94,26 @@
       "matchPackageNames": ["ghcr.io/browserless/chromium", "curlimages/curl"]
     },
     {
-      "description": "Kubernetes image blacklist",
+      "description": "Use the Kustomize overlay for OpenClaw image updates",
       "matchManagers": ["kubernetes"],
       "matchFileNames": ["apps/openclaw/base/deployment.yaml"],
       "matchPackageNames": ["ghcr.io/openclaw/openclaw"],
       "enabled": false
     },
     {
-      "description": "OpenTofu CLI compatibility",
+      "description": "Keep OpenTofu CLI updates on supported 1.x versions",
       "matchManagers": ["custom.regex"],
       "matchPackageNames": ["opentofu/opentofu"],
       "allowedVersions": ">=1.10.0 <2.0.0"
     },
     {
-      "description": "Terraform file scope",
+      "description": "Limit Terraform updates to the opentofu directory",
       "matchManagers": ["terraform"],
       "matchFileNames": ["!opentofu/*/**"],
       "enabled": false
     },
     {
-      "description": "OpenTofu registry",
+      "description": "Use the OpenTofu registry for modules and providers",
       "matchManagers": ["terraform"],
       "matchDatasources": ["terraform-provider", "terraform-module"],
       "registryUrls": ["https://registry.opentofu.org"]
