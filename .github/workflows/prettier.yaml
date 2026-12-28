@@ -18,6 +18,8 @@ jobs:
       - uses: oven-sh/setup-bun@v2
 
       - name: Install dependencies
+        env:
+          HUSKY: "0"
         run: bun install --frozen-lockfile
 
       - name: Check Prettier formatting

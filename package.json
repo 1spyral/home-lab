@@ -1,6 +1,7 @@
 {
   "private": true,
   "scripts": {
+    "prepare": "bun --bun husky",
     "start": "scripts/kube-tunnel.sh",
     "reconcile:source": "flux reconcile source git flux-system -n flux-system",
     "reconcile:flux": "flux reconcile kustomization flux-system -n flux-system --with-source",
@@ -18,8 +19,13 @@
     "lint:k8s": "bun scripts/lint-k8s.js",
     "renovate:check": "renovate-config-validator --strict"
   },
+  "lint-staged": {
+    "*.{yaml,yml,json,md}": "prettier --check"
+  },
   "devDependencies": {
     "cf": "^1.4.0",
+    "husky": "9.1.7",
+    "lint-staged": "17.7.1",
     "prettier": "3.10.3",
     "renovate": "45.54.6"
   }
