@@ -1,9 +1,12 @@
 # home-lab
 
-_Home Kubernetes configuration_
+<!-- Keep this README a project overview for all readers. Put contributor setup and commands in CONTRIBUTING.md. -->
 
-This repository contains the declarative configuration for my personal k3s cluster,
-managed via GitOps.
+This repository contains the declarative configuration for my home lab:
+
+- **[Ansible](nodes/)** configures my machines and installs K3s.
+- **[Kubernetes](cluster/)** runs workloads declared and managed via GitOps.
+- **[Terraform (OpenTofu)](opentofu/)** manages cloud infrastructure and services.
 
 **[Bootstrapping](BOOTSTRAP.md)**
 
