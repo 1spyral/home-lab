@@ -17,7 +17,7 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: chromium
-          image: ghcr.io/browserless/chromium:v2.57.3
+          image: ghcr.io/browserless/chromium:v2.68.0
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
