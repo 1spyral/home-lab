@@ -1,10 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "dependencyDashboard": {
-    "enabled": true,
-    "pinned": true
-  },
-  "automerge": false,
+  "schedule": ["* * * * 1"],
   "enabledManagers": [
     "bun",
     "flux",
@@ -13,13 +9,20 @@
     "kustomize",
     "terraform"
   ],
+  "automerge": false,
+  "dependencyDashboard": {
+    "enabled": true,
+    "pinned": true
+  },
   "flux": {
+    "description": "Flux manifest discovery and update separation",
     "managerFilePatterns": [
       "/^infra\/.+\/(helmrelease|helmrepository|helmchart|ocirepository)\\.ya?ml$/"
     ],
     "separateMinorPatch": true
   },
   "kubernetes": {
+    "description": "Kubernetes workload allowlist",
     "managerFilePatterns": [
       "apps/kbw-productsdisplay/backup/backup-cronjob.yaml",
       "apps/openclaw/base/deployment.yaml",
@@ -30,54 +33,42 @@
     ]
   },
   "kustomize": {
+    "description": "Kustomize allowlist",
     "includePaths": ["apps/openclaw/overlays/main/kustomization.yaml"]
   },
   "packageRules": [
     {
-      "matchManagers": [
-        "bun",
-        "flux",
-        "github-actions",
-        "kubernetes",
-        "kustomize",
-        "terraform"
-      ],
-      "schedule": ["* * * * 1"]
-    },
-    {
-      "description": "Allow Flux updates in the current minor, the next minor, and the next major",
+      "description": "Flux version limits",
       "matchManagers": ["flux"],
       "allowedVersions": "{{major}}.{{minor}}.x || {{major}}.{{add minor 1}}.x || {{add major 1}}.x"
     },
     {
-      "matchManagers": ["flux"],
-      "matchUpdateTypes": ["patch"],
-      "groupName": "Flux patch updates"
-    },
-    {
+      "description": "Flux minor and major PR limit",
       "matchManagers": ["flux"],
       "matchUpdateTypes": ["minor", "major"],
       "prConcurrentLimit": 1
     },
     {
-      "description": "Limit the Kubernetes manager to workload images",
+      "description": "Kubernetes API update exclusions",
       "matchManagers": ["kubernetes"],
       "matchDatasources": ["kubernetes-api"],
       "enabled": false
     },
     {
-      "description": "Update the OpenClaw app image in the Kustomize overlay",
+      "description": "Kubernetes image blacklist",
       "matchManagers": ["kubernetes"],
       "matchFileNames": ["apps/openclaw/base/deployment.yaml"],
       "matchPackageNames": ["ghcr.io/openclaw/openclaw"],
       "enabled": false
     },
     {
+      "description": "Terraform file scope",
       "matchManagers": ["terraform"],
       "matchFileNames": ["!opentofu/*/**"],
       "enabled": false
     },
     {
+      "description": "OpenTofu registry",
       "matchManagers": ["terraform"],
       "matchDatasources": ["terraform-provider", "terraform-module"],
       "registryUrls": ["https://registry.opentofu.org"]
