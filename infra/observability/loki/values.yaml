@@ -83,6 +83,19 @@ gateway:
   enabled: true
   replicas: 1
   verboseLogging: false
+  affinity:
+    podAntiAffinity:
+      # Clear the chart's required rule so a rollout can use one node.
+      requiredDuringSchedulingIgnoredDuringExecution: null
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          podAffinityTerm:
+            labelSelector:
+              matchLabels:
+                app.kubernetes.io/component: gateway
+                app.kubernetes.io/name: '{{ include "loki.name" . }}'
+                app.kubernetes.io/instance: "{{ .Release.Name }}"
+            topologyKey: kubernetes.io/hostname
   resources:
     requests:
       cpu: 25m
