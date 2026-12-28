@@ -86,14 +86,12 @@
       "enabled": false
     },
     {
-      "description": "Automerge Browserless minor and patch updates",
+      "description": "Automerge minor and patch updates for opted-in images",
       "matchManagers": ["kubernetes"],
-      "matchFileNames": ["infra/browserless/deployment.yaml"],
-      "matchPackageNames": ["ghcr.io/browserless/chromium"],
       "matchUpdateTypes": ["minor", "patch"],
       "automerge": true,
-      "automergeType": "pr",
-      "platformAutomerge": false
+      "platformAutomerge": false,
+      "matchPackageNames": ["ghcr.io/browserless/chromium", "curlimages/curl"]
     },
     {
       "description": "Kubernetes image blacklist",
