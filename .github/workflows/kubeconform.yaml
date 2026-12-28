@@ -1,0 +1,38 @@
+name: Kubernetes Checks
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Kustomize and Kubeconform
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Install Kubernetes validation tools
+        shell: bash
+        env:
+          KUSTOMIZE_VERSION: "5.8.3"
+          KUBECONFORM_VERSION: "0.8.0"
+        run: |
+          tool_dir="$RUNNER_TEMP/kubernetes-tools"
+          mkdir -p "$tool_dir"
+          curl --fail --silent --show-error --location \
+            "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize/v${KUSTOMIZE_VERSION}/kustomize_v${KUSTOMIZE_VERSION}_linux_amd64.tar.gz" \
+            | tar -xz -C "$tool_dir" kustomize
+          curl --fail --silent --show-error --location \
+            "https://github.com/yannh/kubeconform/releases/download/v${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz" \
+            | tar -xz -C "$tool_dir" kubeconform
+          echo "$tool_dir" >> "$GITHUB_PATH"
+
+      - name: Validate Kubernetes manifests
+        run: bun run lint:k8s
