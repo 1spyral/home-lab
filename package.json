@@ -20,6 +20,6 @@
   "devDependencies": {
     "cf": "^1.4.0",
     "prettier": "3.10.3",
-    "renovate": "45.54.6"
+    "renovate": "45.56.2"
   }
 }
