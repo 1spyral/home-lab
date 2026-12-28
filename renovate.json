@@ -101,6 +101,13 @@
       "enabled": false
     },
     {
+      "description": "Pause backup image updates while kbw-productsdisplay runs PostgreSQL 17",
+      "matchManagers": ["kubernetes"],
+      "matchFileNames": ["apps/kbw-productsdisplay/backup/backup-cronjob.yaml"],
+      "matchPackageNames": ["postgres"],
+      "enabled": false
+    },
+    {
       "description": "Keep OpenTofu CLI updates on supported 1.x versions",
       "matchManagers": ["custom.regex"],
       "matchPackageNames": ["opentofu/opentofu"],
