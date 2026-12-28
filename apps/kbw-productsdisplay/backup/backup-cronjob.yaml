@@ -16,7 +16,7 @@ spec:
           restartPolicy: Never
           containers:
             - name: pg-backup
-              image: postgres:17-alpine
+              image: postgres:19-alpine
               imagePullPolicy: IfNotPresent
               command:
                 - /bin/sh
