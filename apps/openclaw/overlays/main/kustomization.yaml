@@ -23,4 +23,4 @@ patches:
 
 images:
   - name: ghcr.io/openclaw/openclaw
-    newTag: 2026.4.15-slim
+    newTag: 2026.12.21-slim
