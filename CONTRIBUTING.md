@@ -68,7 +68,7 @@ These are the same checks CI runs for both roots. If working on provider depende
 ## Tooling and CI
 
 - When changing dependencies in [`package.json`](package.json), include the updated [`bun.lock`](bun.lock) and verify `bun install --frozen-lockfile`.
-- When editing [`renovate.json`](renovate.json), run `bun run renovate:check`. Renovate tracks Bun, Flux, GitHub Actions, OpenTofu, and selected workload images. When adding images to Renovate's file allowlists, check whether Flux Image Automation already writes the deployed tag or digest.
+- When editing [`renovate.json`](renovate.json), run `bun run renovate:check`. Renovate tracks Ansible Galaxy collections, Bun, Flux, GitHub Actions, OpenTofu, and selected workload images. When adding images to Renovate's file allowlists, check whether Flux Image Automation already writes the deployed tag or digest.
 - When changing workstation tools, update the [`Brewfile`](Brewfile). When changing the Kubernetes validation tool pins, update the [Kubernetes workflow](.github/workflows/kubeconform.yaml).
 
 In your pull request, include the affected hosts, Flux environments, or OpenTofu roots, along with the checks you ran. Call out any manual steps needed after merge.
