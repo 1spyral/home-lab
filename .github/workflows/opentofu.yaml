@@ -33,6 +33,7 @@ jobs:
         root:
           - opentofu/bootstrap
           - opentofu/cloudflare
+          - opentofu/tailscale
     defaults:
       run:
         working-directory: ${{ matrix.root }}
