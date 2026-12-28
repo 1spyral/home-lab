@@ -6,9 +6,9 @@
 	// },
 
 	// Define the tags which can be applied to devices and by which users.
-	// "tagOwners": {
-	//  	"tag:example": ["autogroup:admin"],
-	// },
+	"tagOwners": {
+	 	"tag:homelab": ["autogroup:owner"],
+	},
 
 	// Define grants that govern access for users, groups, autogroups, tags,
 	// Tailscale IP addresses, and subnet ranges.
