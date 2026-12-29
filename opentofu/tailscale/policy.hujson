@@ -13,13 +13,19 @@
 	// Define grants that govern access for users, groups, autogroups, tags,
 	// Tailscale IP addresses, and subnet ranges.
 	"grants": [
-		// Allow all connections.
-		// Comment this section out if you want to define specific restrictions.
-		{"src": ["*"], "dst": ["*"], "ip": ["*"]},
+        // Users can access their own personal devices.
+        {
+            "src": ["autogroup:member"],
+            "dst": ["autogroup:self"],
+            "ip": ["*"],
+        },
 
-		// Allow users in "group:example" to access "tag:example", but only from
-		// devices that are running macOS and have enabled Tailscale client auto-updating.
-		// {"src": ["group:example"], "dst": ["tag:example"], "ip": ["*"], "srcPosture":["posture:autoUpdateMac"]},
+        // Owner can administer homelab servers via SSH.
+        {
+            "src": ["autogroup:owner"],
+            "dst": ["tag:homelab"],
+            "ip": ["tcp:2222"],
+        },
 	],
 
 	// Define postures that will be applied to all rules without any specific
