@@ -1,0 +1,22 @@
+- name: Install Tailscale
+  ansible.builtin.import_tasks: install.yaml
+
+- name: Inspect Tailscale status
+  ansible.builtin.import_tasks: status.yaml
+
+- name: Enroll Tailscale device
+  ansible.builtin.include_tasks: enroll.yaml
+  when:
+    - tailscale_backend_state == "NeedsLogin"
+    - not ansible_check_mode
+
+- name: Report pending Tailscale enrollment
+  ansible.builtin.debug:
+    msg: "Tailscale authentication is required."
+  changed_when: true
+  when:
+    - tailscale_backend_state == "NeedsLogin"
+    - ansible_check_mode
+
+- name: Configure Tailscale device
+  ansible.builtin.include_tasks: configure.yaml

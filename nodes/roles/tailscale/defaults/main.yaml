@@ -1,0 +1,12 @@
+tailscale_package_state: present
+
+tailscale_tags:
+  - tag:homelab
+
+tailscale_tailnet: "-"
+tailscale_auth_key_expiry: 3600
+
+tailscale_ssh: false
+tailscale_accept_dns: true
+tailscale_accept_routes: false
+tailscale_advertise_exit_node: false

@@ -1,0 +1,22 @@
+- name: Check Tailscale status
+  ansible.builtin.command:
+    cmd: tailscale status --json
+  register: tailscale_status
+  changed_when: false
+  check_mode: false
+  failed_when: >
+    not ansible_check_mode and
+    (
+      tailscale_status.rc not in [0, 1] or
+      (tailscale_status.stdout | default('') | trim | length == 0)
+    )
+
+- name: Determine Tailscale backend state
+  ansible.builtin.set_fact:
+    tailscale_backend_state: >-
+      {{
+        (tailscale_status.stdout | from_json).BackendState
+        if tailscale_status.rc in [0, 1]
+        and (tailscale_status.stdout | default('') | trim | length > 0)
+        else 'Unknown'
+      }}

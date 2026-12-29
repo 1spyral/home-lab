@@ -1,0 +1,32 @@
+- name: Read current Tailscale preferences
+  ansible.builtin.command:
+    cmd: tailscale get --json
+  register: tailscale_preferences
+  changed_when: false
+  check_mode: false
+  failed_when: >
+    tailscale_preferences.rc != 0
+    and not ansible_check_mode
+
+- name: Reconcile Tailscale preferences
+  ansible.builtin.command:
+    argv:
+      - tailscale
+      - set
+      - "--{{ item.key }}={{ item.value | bool | lower }}"
+  vars:
+    tailscale_current_preferences: >-
+      {{ tailscale_preferences.stdout | from_json }}
+
+    tailscale_desired_preferences:
+      ssh: "{{ tailscale_ssh }}"
+      accept-dns: "{{ tailscale_accept_dns }}"
+      accept-routes: "{{ tailscale_accept_routes }}"
+      advertise-exit-node: "{{ tailscale_advertise_exit_node }}"
+
+  loop: "{{ tailscale_desired_preferences | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  when: >
+    (tailscale_current_preferences[item.key] | bool)
+    != (item.value | bool)

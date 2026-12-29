@@ -33,6 +33,13 @@
   roles:
     - fail2ban
 
+- name: Configure Tailscale
+  hosts: all
+  become: true
+  tags: tailscale
+  roles:
+    - tailscale
+
 - name: Configure storage hosts
   hosts: storage
   become: true

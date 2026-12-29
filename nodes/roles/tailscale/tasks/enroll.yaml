@@ -1,0 +1,78 @@
+- name: Enroll Tailscale device
+  block:
+    - name: Load Tailscale enrollment credentials
+      community.sops.load_vars:
+        file: "{{ playbook_dir }}/secrets/tailscale.sops.yaml"
+      no_log: true
+
+    - name: Obtain Tailscale API access token
+      ansible.builtin.uri:
+        url: https://api.tailscale.com/api/v2/oauth/token
+        method: POST
+        body_format: form-urlencoded
+        body:
+          grant_type: client_credentials
+          client_id: "{{ tailscale_oauth_client_id }}"
+          client_secret: "{{ tailscale_oauth_client_secret }}"
+        status_code: 200
+      delegate_to: localhost
+      become: false
+      register: tailscale_oauth_token
+      no_log: true
+
+    - name: Generate one-off Tailscale auth key
+      ansible.builtin.uri:
+        url: "https://api.tailscale.com/api/v2/tailnet/{{ tailscale_tailnet }}/keys"
+        method: POST
+        headers:
+          Authorization: "Bearer {{ tailscale_oauth_token.json.access_token }}"
+        body_format: json
+        body:
+          capabilities:
+            devices:
+              create:
+                reusable: false
+                ephemeral: false
+                preauthorized: false
+                tags: "{{ tailscale_tags }}"
+          expirySeconds: "{{ tailscale_auth_key_expiry | int }}"
+        status_code: [200, 201]
+      delegate_to: localhost
+      become: false
+      register: tailscale_auth_key
+      no_log: true
+
+    - name: Create temporary auth key file
+      ansible.builtin.tempfile:
+        state: file
+        suffix: .tailscale
+      register: tailscale_key_file
+
+    - name: Write temporary auth key
+      ansible.builtin.copy:
+        content: "{{ tailscale_auth_key.json.key }}"
+        dest: "{{ tailscale_key_file.path }}"
+        owner: root
+        group: root
+        mode: "0600"
+      no_log: true
+
+    - name: Authenticate Tailscale device
+      ansible.builtin.command:
+        argv:
+          - tailscale
+          - up
+          - "--auth-key=file:{{ tailscale_key_file.path }}"
+          - "--advertise-tags={{ tailscale_tags | join(',') }}"
+          - "--ssh={{ tailscale_ssh | bool | lower }}"
+          - "--timeout=60s"
+      no_log: true
+
+  always:
+    - name: Remove temporary auth key file
+      ansible.builtin.file:
+        path: "{{ tailscale_key_file.path }}"
+        state: absent
+      when:
+        - tailscale_key_file is defined
+        - tailscale_key_file.path is defined
