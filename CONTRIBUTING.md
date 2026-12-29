@@ -53,17 +53,7 @@ Use `.sops.yaml` for encrypted files and match the path rules in [`.sops.yaml`](
 
 ## Terraform (OpenTofu)
 
-[`opentofu/bootstrap/`](opentofu/bootstrap/) manages the GCP project and bucket for remote state. [`opentofu/cloudflare/`](opentofu/cloudflare/) manages DNS. Use the version in [`.opentofu-version`](.opentofu-version) to match CI.
-
-Check formatting and validate the affected root. The example uses `cloudflare`. Use `bootstrap` for state storage changes.
-
-```sh
-bun run format:opentofu:check
-tofu -chdir=opentofu/cloudflare init -backend=false -input=false -lockfile=readonly
-tofu -chdir=opentofu/cloudflare validate
-```
-
-These are the same checks CI runs for both roots. If working on provider dependencies, update the affected root's `.terraform.lock.hcl` alongside the configuration. Keep local inputs, state, and plan files out of Git. When you need an authenticated plan, follow the [OpenTofu setup guide](opentofu/README.md) and use a working directory initialized with the remote backend.
+See the [OpenTofu README](opentofu/README.md) for authentication, validation, and planning.
 
 ## Tooling and CI
 

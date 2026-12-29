@@ -23,7 +23,6 @@
     "*.{yaml,yml,json,md}": "prettier --check"
   },
   "devDependencies": {
-    "cf": "^1.4.0",
     "husky": "9.1.7",
     "lint-staged": "17.7.1",
     "prettier": "3.10.3",
