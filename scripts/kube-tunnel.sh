@@ -22,7 +22,7 @@ Examples:
   # Using environment variables
   export KUBE_TARGET=gloo
 	# Optional: override port (otherwise uses SSH config / default)
-	export KUBE_SSH_PORT=2222
+	export KUBE_SSH_PORT=22
   $(basename "$0")
 
   # Using command-line arguments

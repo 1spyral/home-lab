@@ -24,7 +24,7 @@
         {
             "src": ["autogroup:owner"],
             "dst": ["tag:homelab"],
-            "ip": ["tcp:2222"],
+            "ip": ["tcp:22"],
         },
 	],
 

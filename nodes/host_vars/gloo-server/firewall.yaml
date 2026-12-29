@@ -1,6 +1,6 @@
 firewall_rules:
   # SSH
-  - port: "2222"
+  - port: "22"
     proto: tcp
     from_ip: any
 
