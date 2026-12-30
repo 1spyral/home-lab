@@ -10,4 +10,5 @@ resources:
   - ../../infra/node-feature-discovery/
   - ../../infra/nvidia-device-plugin/
   - ../../infra/observability/
+  - ../../infra/tailscale/
   - ../../infra/traefik/
