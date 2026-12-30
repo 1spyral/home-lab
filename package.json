@@ -8,7 +8,6 @@
     "teardown": "scripts/teardown.sh",
     "encrypt": "scripts/sops-encrypt.sh",
     "decrypt": "scripts/sops-decrypt.sh",
-    "grafana": "scripts/grafana-dashboard.sh",
     "longhorn": "scripts/longhorn-dashboard.sh",
     "traefik": "scripts/traefik-dashboard.sh",
     "format": "prettier --write '**/*.{yaml,yml,json,md}'",
