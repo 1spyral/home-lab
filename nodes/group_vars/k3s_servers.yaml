@@ -4,3 +4,6 @@ k3s_disabled_components:
   - local-storage
   - metrics-server
   - coredns
+
+k3s_tls_sans:
+  - gloo-server.tail25b062.ts.net

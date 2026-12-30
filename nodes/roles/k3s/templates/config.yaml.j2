@@ -6,6 +6,13 @@ server: {{ k3s_server_url | to_json }}
 token-file: /etc/rancher/k3s/agent-token
 {% endif %}
 
+{% if k3s_mode == 'server' and k3s_tls_sans %}
+tls-san:
+{% for san in k3s_tls_sans %}
+  - {{ san | to_json }}
+{% endfor %}
+{% endif %}
+
 {% if k3s_mode == 'server' and k3s_disabled_components %}
 disable:
 {% for component in k3s_disabled_components %}
