@@ -10,7 +10,7 @@ This component deploys Prometheus, Alertmanager, and Grafana into the `monitorin
 | ---------------- | ------------------ | ----------------------------------------------------------------------------- |
 | HelmRelease      | `helmrelease.yaml` | Installs `kube-prometheus-stack`.                                             |
 | Values ConfigMap | `values.yaml`      | Enables Grafana, Prometheus, and Alertmanager and sets persistence/retention. |
-| Grafana Ingress  | `ingress.yaml`     | Routes external Grafana traffic through Traefik.                              |
+| Grafana Ingress  | `ingress.yaml`     | Exposes Grafana dashboard through the Tailnet.                                |
 
 The component is included by the parent observability Kustomization and is deployed with:
 
