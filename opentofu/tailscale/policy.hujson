@@ -22,6 +22,13 @@
             "ip": ["*"],
         },
 
+		// Owner can access private Kubernetes web services.
+		{
+			"src": ["autogroup:owner"],
+			"dst": ["tag:k8s"],
+			"ip": ["tcp:80", "tcp:443"],
+		},
+
         // Owner can administer homelab servers via SSH.
         {
             "src": ["autogroup:owner"],
