@@ -7,7 +7,7 @@
       - --noheadings
       - --output
       - UUID
-  register: longhorn_mount
+  register: storage_longhorn_mount
   changed_when: false
   failed_when: false
   check_mode: false
@@ -15,8 +15,8 @@
 - name: Verify Longhorn is mounted on the expected filesystem
   ansible.builtin.assert:
     that:
-      - longhorn_mount.rc == 0
-      - longhorn_mount.stdout | trim == longhorn_filesystem_uuid
+      - storage_longhorn_mount.rc == 0
+      - storage_longhorn_mount.stdout | trim == longhorn_filesystem_uuid
     fail_msg: Longhorn storage is missing or incorrectly mounted.
     success_msg: Longhorn storage is mounted correctly.
 
